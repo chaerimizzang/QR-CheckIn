@@ -1,6 +1,8 @@
 
 package com.qrcheckin.attendance;
 
+import com.qrcheckin.auth.AuthUser;
+import com.qrcheckin.course.CourseService;
 import com.qrcheckin.course.Enrollment;
 import com.qrcheckin.course.EnrollmentRepository;
 import com.qrcheckin.session.ClassSession;
@@ -23,18 +25,24 @@ public class AttendanceStatisticsService {
     private final ClassSessionRepository sessionRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final AttendanceRepository attendanceRepository;
+    private final CourseService courseService;
 
     public AttendanceStatisticsService(
             ClassSessionRepository sessionRepository,
             EnrollmentRepository enrollmentRepository,
-            AttendanceRepository attendanceRepository) {
+            AttendanceRepository attendanceRepository,
+            CourseService courseService) {
+        this.courseService = courseService;
         this.sessionRepository = sessionRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.attendanceRepository = attendanceRepository;
     }
 
     @Transactional(readOnly = true)
-    public AttendanceStatisticsResponse getStatistics(Long courseId) {
+    public AttendanceStatisticsResponse getStatistics(Long courseId, AuthUser admin) {
+
+        // 해당 교육의 관리자만 조회 가능(수강생 이름·학번이 들어 있음)
+        courseService.getOwnedCourse(courseId, admin);
 
         List<ClassSession> sessions =
                 sessionRepository.findByCourseIdOrderBySessionNoAsc(courseId);

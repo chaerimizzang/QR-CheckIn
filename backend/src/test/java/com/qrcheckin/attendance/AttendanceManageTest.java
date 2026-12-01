@@ -141,6 +141,11 @@ class AttendanceManageTest {
         long otherCourse = idOf(call(post("/api/v1/courses"), other, "{\"title\":\"남의 수업\"}"));
         call(get("/api/v1/me/attendances?courseId=" + otherCourse), lee, null).andExpect(status().isForbidden());
 
+        // 출석 통계(결석 많은 학생 이름·학번 포함)는 담당 교수만 — 학생·다른 교수는 403
+        call(get("/api/v1/courses/" + courseId + "/attendance/statistics"), prof, null).andExpect(status().isOk());
+        call(get("/api/v1/courses/" + courseId + "/attendance/statistics"), lee, null).andExpect(status().isForbidden());
+        call(get("/api/v1/courses/" + courseId + "/attendance/statistics"), other, null).andExpect(status().isForbidden());
+
         assertThat(leeId).isNotEqualTo(kimId);
     }
 
