@@ -1,7 +1,10 @@
 
 package com.qrcheckin.attendance;
 
+import com.qrcheckin.auth.AuthUser;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,11 +22,13 @@ public class AttendanceStatisticsController {
     }
 
     @GetMapping("/statistics")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AttendanceStatisticsResponse> getStatistics(
-            @PathVariable Long courseId) {
+            @PathVariable Long courseId,
+            @AuthenticationPrincipal AuthUser admin) {
 
         AttendanceStatisticsResponse response =
-                statisticsService.getStatistics(courseId);
+                statisticsService.getStatistics(courseId, admin);
 
         return ResponseEntity.ok(response);
     }
